@@ -1,25 +1,199 @@
 <section class="workflow" aria-label="AI Quality Orchestrator">
- <header><div><small>LOCAL AI · V4</small><h2>AI Quality Orchestrator</h2></div><strong>{{run()?.status || 'READY'}}</strong></header>
- <p>Java remains the authority for release recommendations. Human review is required.</p>
- @if (preflight(); as pf) { <p>Resource preflight: <strong>{{pf.status}}</strong></p>
- @for (warning of pf.warnings; track warning) { <div class="warning">{{warning}}</div> }
- @for (blocker of pf.blockers; track blocker) { <div class="error">{{blocker}}</div> } }
- @if(otherActive()) { <p class="warning">Another workflow is active. Reconnect after it finishes.</p> }
- <div class="actions"><button type="button" (click)="start()" [disabled]="!releaseId || busy() || !ready() || !preflight()?.readyToRun || isActive(run()) || otherActive()">Run AI Quality Analysis</button><button type="button" (click)="reconnect()" [disabled]="busy()">Reconnect / Refresh</button></div>
- @if(error()) { <p role="alert" class="error">{{error()}}</p> }
- @if(run(); as r) { <p class="meta">Run: {{r.id}} · Recoveries: {{r.recovery_count}}</p>
- <label for="workflow-progress">Completed steps: {{completed}} / 8</label><progress id="workflow-progress" [value]="completed" max="8"></progress>
- <ol>@for(name of names; track name) { <li><span>{{name.replaceAll('_',' ')}} <small>{{step(name)?.model || 'Java'}}</small></span><strong [class.success]="step(name)?.status === 'SUCCESS'" [class.error]="step(name)?.status === 'FAILED'">{{step(name)?.status || 'PENDING'}}</strong><small>Attempt {{step(name)?.attempt || 0}} @if(step(name)?.duration_ms != null) { · {{(step(name)?.duration_ms || 0)/1000 | number:'1.1-1'}} s }</small>@if(step(name)?.error_message; as msg) { <div class="error">{{msg}}</div> }</li> }</ol>
- @if(r.status === 'FAILED') { <p role="alert" class="error">{{r.error_message || 'Workflow failed'}}</p> }
- @if(r.status === 'COMPLETED' && r.mode === 'REAL' && r.release_id === releaseId) {
-   <p class="success">
-     Workflow completed. Human review remains required.
-   </p>
 
-   <app-ai-quality-report
-     [runId]="r.id"
-     [releaseId]="releaseId">
-   </app-ai-quality-report>
- }
- }
+  <header class="workflow-header">
+    <div>
+      <small class="eyebrow">LOCAL AI · V4</small>
+      <h2>AI Quality Orchestrator</h2>
+    </div>
+
+    <strong class="status-badge"
+      [class.success]="run()?.status === 'COMPLETED'"
+      [class.error]="run()?.status === 'FAILED'"
+      [class.running]="isActive(run())">
+      {{run()?.status || (busy() ? 'LOADING' : (ready() ? 'IDLE' : 'NOT CONNECTED'))}}
+    </strong>
+  </header>
+
+  <p class="governance-note">
+    Java remains the authority for release recommendations.
+    Human review is required.
+  </p>
+
+  <div class="kpi-grid">
+
+    <div class="kpi-card">
+      <small>Completed steps</small>
+      <strong>{{completed}} / 8</strong>
+    </div>
+
+    <div class="kpi-card">
+      <small>Execution time</small>
+      <strong>
+        @if (run()?.duration_ms != null) {
+          {{(run()?.duration_ms || 0) / 1000 | number:'1.1-1'}} s
+        } @else {
+          —
+        }
+      </strong>
+    </div>
+
+    <div class="kpi-card">
+      <small>Recoveries</small>
+      <strong>{{run()?.recovery_count ?? '—'}}</strong>
+    </div>
+
+    <div class="kpi-card">
+      <small>Resource preflight</small>
+      <strong
+        [class.success]="preflight()?.status === 'READY'"
+        [class.warning]="preflight()?.status === 'WARNING'"
+        [class.error]="preflight()?.status === 'NOT_READY'">
+        {{preflight()?.status || 'UNKNOWN'}}
+      </strong>
+    </div>
+
+  </div>
+
+  @if (preflight(); as pf) {
+
+    @if (pf.warnings.length > 0) {
+      <div class="resource-warning" role="status">
+        <strong>Resource warnings</strong>
+
+        @for (warning of pf.warnings; track warning) {
+          <div>{{warning}}</div>
+
+          @if (warning === 'SWAP_USAGE_ELEVATED') {
+            <small>
+              Elevated swap usage may affect AI inference performance.
+            </small>
+          }
+        }
+
+        @if (pf.readyToRun) {
+          <small>Analysis remains available.</small>
+        }
+      </div>
+    }
+
+    @if (pf.blockers.length > 0) {
+      <div class="resource-error" role="alert">
+        <strong>Resource blockers</strong>
+
+        @for (blocker of pf.blockers; track blocker) {
+          <div>{{blocker}}</div>
+        }
+      </div>
+    }
+
+  }
+
+  @if (otherActive()) {
+    <p class="resource-warning">
+      Another workflow is active.
+      Refresh Status after it finishes.
+    </p>
+  }
+
+  <div class="actions">
+
+    <button type="button"
+      (click)="start()"
+      [disabled]="!releaseId || busy() || !ready() || !preflight()?.readyToRun || isActive(run()) || otherActive()">
+      Run AI Quality Analysis
+    </button>
+
+    <button type="button"
+      class="secondary-button"
+      (click)="reconnect()"
+      [disabled]="busy()">
+      Refresh Status
+    </button>
+
+  </div>
+
+  @if (error()) {
+    <p role="alert" class="resource-error">{{error()}}</p>
+  }
+
+  @if (run(); as r) {
+
+    <div class="run-meta">
+      <small>Run ID</small>
+      <span class="meta">{{r.id}}</span>
+    </div>
+
+    <div class="execution-header">
+      <h3>Workflow execution</h3>
+      <strong>{{completed / 8 | percent:'1.0-0'}}</strong>
+    </div>
+
+    <label for="workflow-progress">
+      Completed steps: {{completed}} / 8
+    </label>
+
+    <progress id="workflow-progress"
+      [value]="completed" max="8">
+    </progress>
+
+    <ol class="step-list">
+
+      @for (name of names; track name; let i = $index) {
+
+        <li class="step-row">
+
+          <div class="step-number"
+            [class.done]="step(name)?.status === 'SUCCESS'">
+            {{i + 1}}
+          </div>
+
+          <div class="step-name">
+            <strong>{{name.replaceAll('_',' ')}}</strong>
+            <small>{{step(name)?.model || 'Java'}}</small>
+          </div>
+
+          <strong class="step-status"
+            [class.success]="step(name)?.status === 'SUCCESS'"
+            [class.error]="step(name)?.status === 'FAILED'"
+            [class.running]="step(name)?.status === 'RUNNING'">
+            {{step(name)?.status || 'PENDING'}}
+          </strong>
+
+          <small class="step-duration">
+            Attempt {{step(name)?.attempt || 0}}
+
+            @if (step(name)?.duration_ms != null) {
+              · {{(step(name)?.duration_ms || 0)/1000 | number:'1.1-1'}} s
+            }
+          </small>
+
+          @if (step(name)?.error_message; as msg) {
+            <div class="error step-error">{{msg}}</div>
+          }
+
+        </li>
+      }
+
+    </ol>
+
+    @if (r.status === 'FAILED') {
+      <p role="alert" class="resource-error">
+        {{r.error_message || 'Workflow failed'}}
+      </p>
+    }
+
+    @if (r.status === 'COMPLETED' && r.mode === 'REAL' && r.release_id === releaseId) {
+
+      <p class="completion-note">
+        Workflow completed. Human review remains required.
+      </p>
+
+      <app-ai-quality-report
+        [runId]="r.id"
+        [releaseId]="releaseId">
+      </app-ai-quality-report>
+
+    }
+  }
+
 </section>
