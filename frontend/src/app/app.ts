@@ -3,6 +3,7 @@ import { RouterOutlet } from '@angular/router';
 import { CommonModule } from '@angular/common';
 
 import {
+  getCurrentRole,
   getFullName,
   getUsername,
   isLoggedIn,
@@ -21,6 +22,10 @@ export class App {
   username = getUsername();
   fullName = getFullName();
   connected = isLoggedIn();
+
+  get currentRole(): string {
+    return getCurrentRole() ?? 'NO ROLE';
+  }
 
   loginUser(): void {
     login();

@@ -1,4 +1,8 @@
 .app-header {
+  position: sticky;
+  top: 0;
+  z-index: 1000;
+  box-shadow: 0 3px 12px rgba(0, 0, 0, 0.18);
   height: 64px;
   padding: 0 24px;
   background: #111827;
@@ -40,4 +44,62 @@
 .login-btn {
   background: #2563eb;
   color: white;
+}
+
+/* RBAC profile - V4.0.7 */
+
+.user-identity {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 4px;
+}
+
+.role-badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 3px 10px;
+  border-radius: 6px;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.8px;
+  background: #e5e7eb;
+  color: #374151;
+}
+
+.role-owner {
+  background: #fef3c7;
+  color: #92400e;
+}
+
+.role-manager {
+  background: #dcfce7;
+  color: #166534;
+}
+
+.role-user {
+  background: #dbeafe;
+  color: #1e40af;
+}
+
+@media (max-width: 600px) {
+  .app-header {
+    height: auto;
+    min-height: 64px;
+    padding: 10px 12px;
+    gap: 10px;
+    flex-wrap: wrap;
+  }
+
+  .brand {
+    font-size: 16px;
+  }
+
+  .welcome {
+    font-size: 12px;
+  }
+
+  .user-zone {
+    gap: 8px;
+  }
 }

@@ -1,4 +1,10 @@
 import { ViewChild } from '@angular/core';
+import {
+  canManageQualityRules,
+  canLaunchAiAnalysis,
+  canAccessQualityTimeline,
+  canAccessWhatIfSimulator
+} from '../../core/auth/keycloak.service';
 import { DashboardQualitySnapshot, WhatIfExportSnapshot } from '../../core/models/quality-report-export.model';
 import { AiOrchestrator } from './components/ai-orchestrator/ai-orchestrator';
 import { Component, OnInit, OnDestroy, ChangeDetectorRef } from '@angular/core';
@@ -39,6 +45,23 @@ import { QualityPdfReportService } from '../../core/services/pdf/quality-pdf-rep
 })
 export class Dashboard implements OnInit, OnDestroy {
 
+  get canManageRules(): boolean {
+    return canManageQualityRules();
+  }
+
+  get canRunAnalysis(): boolean {
+    return canLaunchAiAnalysis();
+  }
+
+  get canViewTimeline(): boolean {
+    return canAccessQualityTimeline();
+  }
+
+  get canViewWhatIf(): boolean {
+    return canAccessWhatIfSimulator();
+  }
+
+
   @ViewChild(AiOrchestrator)
   private aiOrchestrator?: AiOrchestrator;
 
@@ -75,6 +98,7 @@ export class Dashboard implements OnInit, OnDestroy {
   }
 
   captureWhatIfSnapshot(): WhatIfExportSnapshot | null {
+    if (!this.canViewWhatIf) return null;
 
     const dashboard = this.captureDashboardSnapshot();
     const simulator = this.whatIfSimulator;
@@ -293,6 +317,7 @@ getTotalWeight(): number {
 }
 
 saveRule(rule: QualityRule): void {
+  if (!this.canManageRules) return;
   this.ruleService.updateWeight(rule.id, rule.weight).subscribe({
     next: () => {
       this.ruleMessage = 'Weight updated successfully';
@@ -636,6 +661,7 @@ getDefectStatus(): string {
 
 
 loadAiIntelligence(): void {
+  if (!this.canRunAnalysis) return;
 
   if (!this.score || !this.qisSonar) {
     return;
@@ -734,6 +760,7 @@ loadAiIntelligence(): void {
 
 
 loadAiRecommendation(): void {
+  if (!this.canRunAnalysis) return;
   if (!this.score || !this.qisSonar || !this.selectedReleaseId) {
     return;
   }
@@ -1024,6 +1051,7 @@ exportPdf(): void {
 
 
 analyzeRelease(): void {
+  if (!this.canRunAnalysis) return;
 
   if (!this.selectedReleaseId) {
     this.analysisError =

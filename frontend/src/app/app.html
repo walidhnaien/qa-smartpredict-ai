@@ -6,9 +6,18 @@
 
   <div class="user-zone" *ngIf="connected">
 
-    <span class="welcome">
-      Welcome {{ fullName }}
-    </span>
+    <div class="user-identity">
+      <span class="welcome">
+        Welcome {{ fullName || username }}
+      </span>
+
+      <span class="role-badge"
+        [class.role-owner]="currentRole === 'OWNER'"
+        [class.role-manager]="currentRole === 'MANAGER'"
+        [class.role-user]="currentRole === 'USER'">
+        {{ currentRole }}
+      </span>
+    </div>
 
     <button class="logout-btn" (click)="logoutUser()">
       Logout

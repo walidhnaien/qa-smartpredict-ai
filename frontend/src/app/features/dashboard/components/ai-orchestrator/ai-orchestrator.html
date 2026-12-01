@@ -98,6 +98,7 @@
   <div class="actions">
 
     <button type="button"
+      *ngIf="canStartAnalysis"
       (click)="start()"
       [disabled]="!releaseId || busy() || !ready() || !preflight()?.readyToRun || isActive(run()) || otherActive()">
       Run AI Quality Analysis

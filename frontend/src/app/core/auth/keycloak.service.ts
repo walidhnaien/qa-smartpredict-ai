@@ -40,3 +40,44 @@ export function getFullName(): string {
 export function getToken(): string | undefined {
   return keycloak.token;
 }
+/* =========================================================
+   RBAC - V4.0.7
+   ========================================================= */
+
+export type QaRole = 'OWNER' | 'MANAGER' | 'USER';
+
+export function hasRole(role: QaRole): boolean {
+  return isLoggedIn() && keycloak.hasRealmRole(role);
+}
+
+export function getCurrentRole(): QaRole | null {
+  if (hasRole('OWNER')) return 'OWNER';
+  if (hasRole('MANAGER')) return 'MANAGER';
+  if (hasRole('USER')) return 'USER';
+
+  return null;
+}
+
+export function canAccessDashboard(): boolean {
+  return getCurrentRole() !== null;
+}
+
+export function canManageQualityRules(): boolean {
+  return hasRole('OWNER');
+}
+
+export function canLaunchAiAnalysis(): boolean {
+  return hasRole('OWNER') || hasRole('MANAGER');
+}
+
+export function canAccessQualityTimeline(): boolean {
+  return hasRole('OWNER') || hasRole('MANAGER');
+}
+
+export function canAccessWhatIfSimulator(): boolean {
+  return hasRole('OWNER') || hasRole('MANAGER');
+}
+
+export function canAccessSmartReleaseAdvisor(): boolean {
+  return canAccessWhatIfSimulator();
+}

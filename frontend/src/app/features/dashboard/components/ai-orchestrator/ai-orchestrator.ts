@@ -1,3 +1,4 @@
+import { canLaunchAiAnalysis } from '../../../../core/auth/keycloak.service';
 import { AiQualityReport } from '../ai-quality-report/ai-quality-report';
 import { Component, Input, OnChanges, OnDestroy, ViewChild, inject, signal } from '@angular/core';
 import { CommonModule } from '@angular/common';
@@ -6,6 +7,11 @@ import { AiOrchestratorService } from '../../../../core/services/ai-orchestrator
 import { WorkflowRun, WorkflowStep, Preflight, STEP_NAMES, active } from '../../../../core/models/ai-orchestrator.model';
 @Component({selector:'app-ai-orchestrator', standalone:true, imports:[CommonModule, AiQualityReport], templateUrl:'./ai-orchestrator.html', styleUrl:'./ai-orchestrator.css'})
 export class AiOrchestrator implements OnChanges, OnDestroy {
+
+ get canStartAnalysis(): boolean {
+   return canLaunchAiAnalysis();
+ }
+
  @Input() releaseId: string | null = null;
 
  @ViewChild(AiQualityReport)
@@ -86,6 +92,7 @@ export class AiOrchestrator implements OnChanges, OnDestroy {
   finally { if(this.valid(e)) this.busy.set(false); }
  }
  async start() {
+  if (!this.canStartAnalysis) return;
   if (!this.releaseId || this.busy() || !this.ready() || !this.preflight()?.readyToRun || active(this.run()) || this.otherActive()) return;
   const e = this.epoch; const release = this.releaseId; this.busy.set(true); this.ready.set(false); this.error.set('');
   try {

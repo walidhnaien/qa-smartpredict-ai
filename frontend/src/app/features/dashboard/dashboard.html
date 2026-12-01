@@ -130,6 +130,7 @@
 	  <button
   type="button"
   class="analyze-release-btn"
+  *ngIf="canRunAnalysis"
   [disabled]="
     !selectedReleaseId ||
     analyzingRelease
@@ -432,11 +433,12 @@
     <!-- TIMELINE + RULE DESIGNER -->
     <!-- ======================================================= -->
 
-    <div class="dashboard-secondary-grid">
+    <div class="dashboard-secondary-grid"
+     *ngIf="canViewTimeline || canManageRules">
 
       <!-- QUALITY TIMELINE -->
 
-      <div class="timeline-section">
+      <div class="timeline-section" *ngIf="canViewTimeline">
 
         <app-timeline
 		 [releaseId]="selectedReleaseId"
@@ -448,7 +450,7 @@
 
       <!-- RULE DESIGNER -->
 
-      <div class="rule-designer-section">
+      <div class="rule-designer-section" *ngIf="canManageRules">
 
         <app-rule-designer
 
@@ -475,7 +477,7 @@
 
     <div
       class="what-if-section"
-      *ngIf="qisSonar">
+      *ngIf="qisSonar && canViewWhatIf">
 
       <app-what-if-simulator
         [releaseId]="selectedReleaseId"
