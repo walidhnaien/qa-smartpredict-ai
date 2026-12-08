@@ -15,10 +15,13 @@ import {
   it,
   expect,
   beforeEach,
-  afterEach
+  afterEach,
+  vi
 } from 'vitest';
 
 import { AiOrchestrator } from './ai-orchestrator';
+
+
 
 import {
   Preflight
@@ -64,9 +67,19 @@ describe('AI Orchestrator Resource Preflight UI', () => {
   }
 
   function runButton(): HTMLButtonElement {
-    return fixture.nativeElement.querySelector(
-      '.actions button:first-child'
+    const buttons = Array.from(
+      fixture.nativeElement.querySelectorAll('.actions button')
+    ) as HTMLButtonElement[];
+
+    const button = buttons.find(
+      b => b.textContent?.trim() === 'Run AI Quality Analysis'
     );
+
+    if (!button) {
+      throw new Error('Run AI Quality Analysis button not found');
+    }
+
+    return button;
   }
 
   beforeEach(async () => {
@@ -84,6 +97,10 @@ describe('AI Orchestrator Resource Preflight UI', () => {
     fixture = TestBed.createComponent(AiOrchestrator);
     component = fixture.componentInstance;
 
+    // Simulate an authorized user for Preflight tests.
+    vi.spyOn(component, 'canStartAnalysis', 'get')
+      .mockReturnValue(true);
+
     // Synthetic state: no real workflow or polling.
     component.releaseId = 'synthetic-release';
     component.busy.set(false);
@@ -94,6 +111,7 @@ describe('AI Orchestrator Resource Preflight UI', () => {
 
   afterEach(() => {
     fixture.destroy();
+    vi.restoreAllMocks();
     http.expectNone(() => true);
     http.verify();
   });

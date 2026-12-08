@@ -1,5 +1,7 @@
 package com.qasmartpredict.backend.controller;
 
+import io.swagger.v3.oas.annotations.tags.Tag;
+
 import com.qasmartpredict.backend.dto.RcaSummaryDto;
 import com.qasmartpredict.backend.service.RcaImportService;
 import com.qasmartpredict.backend.service.RcaService;
@@ -17,6 +19,7 @@ import java.io.IOException;
 import java.util.Map;
 import java.util.UUID;
 
+@Tag(name = "06. Root Cause Analysis", description = "Root cause analysis and RCA indicators.")
 @RestController
 @RequestMapping("/api/rca")
 @CrossOrigin(origins = "*")

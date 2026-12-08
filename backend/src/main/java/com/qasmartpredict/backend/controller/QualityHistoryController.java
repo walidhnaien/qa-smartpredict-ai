@@ -1,5 +1,9 @@
 package com.qasmartpredict.backend.controller;
 
+import io.swagger.v3.oas.annotations.Operation;
+
+import io.swagger.v3.oas.annotations.tags.Tag;
+
 import com.qasmartpredict.backend.dto.QualitySnapshotDto;
 import com.qasmartpredict.backend.service.QualitySnapshotService;
 
@@ -10,6 +14,7 @@ import org.springframework.web.bind.annotation.*;
 import java.util.List;
 import java.util.UUID;
 
+@Tag(name = "08. Quality History", description = "Quality snapshots and historical indicators.")
 @RestController
 @RequestMapping("/api/quality")
 @RequiredArgsConstructor
@@ -22,6 +27,10 @@ public class QualityHistoryController {
     // Historique global - legacy
     // =========================================================
 
+    @Operation(
+        summary = "Retrieve quality history",
+        description = "Retrieve recorded quality snapshots."
+    )
     @GetMapping("/history")
     public List<QualitySnapshotDto> history() {
 
@@ -32,6 +41,10 @@ public class QualityHistoryController {
     // Historique d'une Release
     // =========================================================
 
+    @Operation(
+        summary = "Retrieve release quality history",
+        description = "Retrieve historical quality snapshots for a selected release."
+    )
     @GetMapping("/history/release/{releaseId}")
     public List<QualitySnapshotDto> historyByRelease(
             @PathVariable UUID releaseId) {
@@ -43,6 +56,10 @@ public class QualityHistoryController {
     // Snapshot global - legacy
     // =========================================================
 
+    @Operation(
+        summary = "Save quality snapshot",
+        description = "Persist a snapshot of the supplied quality indicators."
+    )
     @PostMapping("/snapshot")
     public void saveSnapshot(
             @RequestParam double qis,
@@ -66,6 +83,10 @@ public class QualityHistoryController {
     // Snapshot d'une Release
     // =========================================================
 
+    @Operation(
+        summary = "Save release quality snapshot",
+        description = "Persist quality indicators associated with a selected release."
+    )
     @PostMapping("/snapshot/release/{releaseId}")
     public void saveSnapshotForRelease(
             @PathVariable UUID releaseId,

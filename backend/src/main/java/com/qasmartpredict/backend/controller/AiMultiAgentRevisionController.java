@@ -1,9 +1,12 @@
 package com.qasmartpredict.backend.controller;
 
+import io.swagger.v3.oas.annotations.tags.Tag;
+
 import com.qasmartpredict.backend.service.AiMultiAgentRevisionService;
 import org.springframework.web.bind.annotation.*;
 import java.util.*;
 
+@Tag(name = "10. AI Analysis & Validation", description = "AI analysis, reviews, evidence and revision.")
 @RestController
 @RequestMapping("/api/ai/multi-agent/revision")
 public class AiMultiAgentRevisionController {

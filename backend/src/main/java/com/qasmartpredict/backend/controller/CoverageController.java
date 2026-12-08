@@ -1,5 +1,7 @@
 package com.qasmartpredict.backend.controller;
 
+import io.swagger.v3.oas.annotations.tags.Tag;
+
 import com.qasmartpredict.backend.dto.CoverageDto;
 import com.qasmartpredict.backend.service.CoverageService;
 import lombok.RequiredArgsConstructor;
@@ -8,6 +10,7 @@ import com.qasmartpredict.backend.dto.CoverageSummaryDto;
 
 import java.util.List;
 
+@Tag(name = "02. Requirements & Traceability", description = "Requirements, coverage and traceability.")
 @RestController
 @RequestMapping("/api/coverage")
 @RequiredArgsConstructor

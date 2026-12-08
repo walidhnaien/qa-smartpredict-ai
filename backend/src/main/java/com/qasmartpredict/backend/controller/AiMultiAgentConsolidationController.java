@@ -1,11 +1,14 @@
 package com.qasmartpredict.backend.controller;
 
+import io.swagger.v3.oas.annotations.tags.Tag;
+
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import org.springframework.web.bind.annotation.*;
 import java.util.*;
 
 /** Read-only projection of the same evidence batch used by revision. */
+@Tag(name = "10. AI Analysis & Validation", description = "AI analysis, reviews, evidence and revision.")
 @RestController
 @RequestMapping("/api/ai/multi-agent")
 public class AiMultiAgentConsolidationController {

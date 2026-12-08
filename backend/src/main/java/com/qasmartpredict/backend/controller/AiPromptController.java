@@ -1,5 +1,7 @@
 package com.qasmartpredict.backend.controller;
 
+import io.swagger.v3.oas.annotations.tags.Tag;
+
 import com.qasmartpredict.backend.dto.AiRecommendationDto;
 import com.qasmartpredict.backend.service.AiGeneratedRecommendationService;
 import com.qasmartpredict.backend.service.AiPromptBuilderService;
@@ -9,6 +11,7 @@ import org.springframework.web.bind.annotation.*;
 
 import java.util.Map;
 
+@Tag(name = "12. System Health & Diagnostics", description = "Health checks and AI diagnostic endpoints.")
 @RestController
 @RequestMapping("/api/ai")
 @RequiredArgsConstructor

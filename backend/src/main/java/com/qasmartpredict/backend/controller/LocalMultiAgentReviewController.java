@@ -1,5 +1,7 @@
 package com.qasmartpredict.backend.controller;
 
+import io.swagger.v3.oas.annotations.tags.Tag;
+
 import com.fasterxml.jackson.databind.JsonNode;
 import com.qasmartpredict.backend.service.QaStatementRegistryService;
 import com.qasmartpredict.backend.service.QaNliValidationService;
@@ -15,6 +17,7 @@ import org.springframework.web.client.RestClient;
 import java.util.*;
 import java.util.concurrent.TimeUnit;
 
+@Tag(name = "10. AI Analysis & Validation", description = "AI analysis, reviews, evidence and revision.")
 @RestController
 @RequestMapping("/api/ai/multi-agent")
 public class LocalMultiAgentReviewController {

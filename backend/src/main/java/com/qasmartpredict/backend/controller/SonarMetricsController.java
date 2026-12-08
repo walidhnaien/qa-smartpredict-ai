@@ -1,5 +1,9 @@
 package com.qasmartpredict.backend.controller;
 
+import io.swagger.v3.oas.annotations.Operation;
+
+import io.swagger.v3.oas.annotations.tags.Tag;
+
 import com.qasmartpredict.backend.dto.QisSonarResponse;
 import com.qasmartpredict.backend.dto.SonarMetric;
 import com.qasmartpredict.backend.repository.SonarMetricRepository;
@@ -14,6 +18,7 @@ import org.springframework.web.bind.annotation.*;
 import java.util.UUID;
 import java.util.List;
 
+@Tag(name = "07. SonarQube Metrics", description = "Static code analysis and integrated QIS.")
 @RestController
 @RequestMapping("/api/sonar")
 @RequiredArgsConstructor
@@ -40,6 +45,10 @@ public class SonarMetricsController {
      * l'enregistrement en base.
      */
 
+    @Operation(
+        summary = "Save SonarQube metrics",
+        description = "Store code quality metrics and calculate the associated Sonar score."
+    )
     @PostMapping
     public ResponseEntity<SonarMetric> save(
             @RequestBody SonarMetric sonarMetric) {
@@ -66,6 +75,10 @@ public class SonarMetricsController {
      * GET /api/sonar
      */
 
+    @Operation(
+        summary = "List SonarQube metrics",
+        description = "Retrieve stored static code analysis metrics."
+    )
     @GetMapping
     public List<SonarMetric> findAll() {
 
@@ -81,6 +94,10 @@ public class SonarMetricsController {
      * GET /api/sonar/{id}
      */
 
+    @Operation(
+        summary = "Retrieve SonarQube metrics by ID",
+        description = "Retrieve a specific stored SonarQube analysis."
+    )
     @GetMapping("/{id}")
     public ResponseEntity<SonarMetric> findById(
             @PathVariable Long id) {
@@ -104,6 +121,10 @@ public class SonarMetricsController {
      * GET /api/sonar/project/{projectId}/latest
      */
 
+    @Operation(
+        summary = "Retrieve latest project metrics",
+        description = "Retrieve the most recent SonarQube metrics for a project."
+    )
     @GetMapping("/project/{projectId}/latest")
     public ResponseEntity<SonarMetric> latestForProject(
             @PathVariable Long projectId) {
@@ -133,6 +154,10 @@ public class SonarMetricsController {
      * releaseId
      */
 
+    @Operation(
+        summary = "Import static SonarQube metrics",
+        description = "Import static code quality data for a project and release."
+    )
     @PostMapping("/import-static")
 public ResponseEntity<SonarMetric> importStatic(
         @RequestParam Long projectId,
@@ -161,6 +186,10 @@ public ResponseEntity<SonarMetric> importStatic(
 
 
 
+@Operation(
+    summary = "Retrieve latest release metrics",
+    description = "Retrieve the most recent SonarQube metrics associated with a release."
+)
 @GetMapping("/release/{releaseId}/latest")
 public ResponseEntity<SonarMetric> latestForRelease(
         @PathVariable UUID releaseId) {
@@ -204,6 +233,10 @@ public ResponseEntity<SonarMetric> latestForRelease(
      * Sonar Score × 20 %
      */
 
+    @Operation(
+        summary = "Calculate integrated project QIS",
+        description = "Calculate the integrated quality score including SonarQube metrics."
+    )
     @GetMapping("/qis/{projectId}")
     public ResponseEntity<QisSonarResponse> calculateQisWithSonar(
             @PathVariable Long projectId) {
@@ -220,6 +253,10 @@ public ResponseEntity<SonarMetric> latestForRelease(
     }
 	
 	
+	@Operation(
+	    summary = "Calculate integrated release QIS",
+	    description = "Combine business quality indicators and SonarQube metrics for a release."
+	)
 	@GetMapping("/qis/release/{releaseId}")
 public ResponseEntity<QisSonarResponse> calculateQisForRelease(
         @PathVariable UUID releaseId,
