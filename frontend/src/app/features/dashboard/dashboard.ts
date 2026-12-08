@@ -228,6 +228,9 @@ export class Dashboard implements OnInit, OnDestroy {
   aiRecommendation: AiRecommendation | null = null;
   rules: QualityRule[] = [];
   ruleMessage = '';
+  ruleError = '';
+  ruleSaving = false;
+  private ruleLoadGeneration = 0;
   releases: Release[] = [];
 selectedReleaseId: string | null = null;
 loadingRelease = false;
@@ -299,12 +302,35 @@ ngOnInit(): void {
 }
   
   loadRules(): void {
-  this.ruleService.getRules().subscribe({
+
+  if (this.destroyed || this.ruleSaving) return;
+
+  const generation = ++this.ruleLoadGeneration;
+
+  this.ruleService.getRules().pipe(
+    take(1)
+  ).subscribe({
+
     next: (data) => {
-      this.rules = data;
+
+      if (this.destroyed ||
+          this.ruleSaving ||
+          generation !== this.ruleLoadGeneration) {
+        return;
+      }
+
+      this.rules = data.map(rule => ({ ...rule }));
       this.cdr.detectChanges();
     },
+
     error: (err) => {
+
+      if (this.destroyed ||
+          this.ruleSaving ||
+          generation !== this.ruleLoadGeneration) {
+        return;
+      }
+
       console.error('Erreur rules:', err);
     }
   });
@@ -316,15 +342,58 @@ getTotalWeight(): number {
     .reduce((sum, r) => sum + Number(r.weight), 0);
 }
 
-saveRule(rule: QualityRule): void {
-  if (!this.canManageRules) return;
-  this.ruleService.updateWeight(rule.id, rule.weight).subscribe({
-    next: () => {
-      this.ruleMessage = 'Weight updated successfully';
-      this.refreshDashboard();
+saveRules(rules: QualityRule[]): void {
+
+  if (!this.canManageRules ||
+      this.ruleSaving ||
+      this.loadingRelease ||
+      this.analyzingRelease ||
+      this.destroyed) {
+    return;
+  }
+
+  ++this.ruleLoadGeneration;
+  this.ruleSaving = true;
+  this.ruleMessage = '';
+  this.ruleError = '';
+
+  this.ruleService.updateWeights(rules).pipe(
+    take(1),
+    finalize(() => {
+      this.ruleSaving = false;
+
+      if (!this.destroyed) {
+        this.cdr.detectChanges();
+      }
+    })
+  ).subscribe({
+
+    next: (savedRules) => {
+
+      if (this.destroyed) return;
+
+      this.rules = savedRules.map(rule => ({ ...rule }));
+
+      this.ruleMessage =
+        'Weights saved successfully.';
+
+      if (this.selectedReleaseId) {
+        this.loadSelectedRelease();
+      }
+
+      this.cdr.detectChanges();
     },
+
     error: (err) => {
-      console.error('Erreur update rule:', err);
+
+      if (this.destroyed) return;
+
+      this.ruleError =
+        'Unable to save coefficients. Please retry.';
+
+      console.error('Quality rules update failed:', err);
+
+      this.cdr.detectChanges();
     }
   });
 }

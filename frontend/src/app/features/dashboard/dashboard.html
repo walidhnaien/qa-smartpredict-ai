@@ -453,17 +453,11 @@
       <div class="rule-designer-section" *ngIf="canManageRules">
 
         <app-rule-designer
-
           [rules]="rules"
-
-          (save)="
-            saveRule($event)
-          "
-
-          (refresh)="
-            refreshDashboard()
-          ">
-
+          [saving]="ruleSaving || loadingRelease || analyzingRelease"
+          [message]="ruleMessage"
+          [error]="ruleError"
+          (save)="saveRules($event)">
         </app-rule-designer>
 
       </div>

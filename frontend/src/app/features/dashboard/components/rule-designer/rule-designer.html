@@ -3,7 +3,6 @@
   <div class="header">
 
     <div>
-
       <div class="eyebrow">
         QIS ENGINE CONFIGURATION
       </div>
@@ -14,66 +13,55 @@
         Configure the relative importance of each
         quality dimension used by SmartPredict.
       </p>
-
     </div>
 
     <div class="total-box">
-
-      <span>
-        Total coefficients
-      </span>
-
+      <span>Total coefficients</span>
       <strong>
-        {{ getTotalWeight() }}
+        {{ getTotalWeight() | number:'1.0-2' }}
       </strong>
-
     </div>
 
   </div>
 
-
   <div class="explanation">
-
     Coefficients do not need to total 100.
     SmartPredict automatically normalizes them
     before calculating the Quality Intelligence Score.
+    Changes are applied only after saving.
+  </div>
+
+  <div
+    class="draft-status"
+    *ngIf="hasChanges && !saving">
+
+    Unsaved changes — official QIS remains unchanged.
 
   </div>
 
-
   <div
     class="rule"
-    *ngFor="let rule of rules">
+    *ngFor="let rule of draftRules">
 
     <div class="rule-header">
 
       <div>
-
-        <strong>
-          {{ rule.ruleName }}
-        </strong>
+        <strong>{{ rule.ruleName }}</strong>
 
         <span class="enabled">
           {{ rule.enabled ? 'ACTIVE' : 'DISABLED' }}
         </span>
-
       </div>
 
       <div class="normalized">
-
         Effective weight
 
         <strong>
-          {{
-            getNormalizedWeight(rule)
-              | number:'1.0-2'
-          }} %
+          {{ getNormalizedWeight(rule) | number:'1.0-2' }} %
         </strong>
-
       </div>
 
     </div>
-
 
     <div class="rule-control">
 
@@ -82,46 +70,75 @@
         min="0"
         max="100"
         step="1"
+        [disabled]="saving || !rule.enabled"
+        [attr.aria-label]="rule.ruleName + ' coefficient'"
         [(ngModel)]="rule.weight">
 
       <div class="coefficient">
-
         <span>Coefficient</span>
-
-        <strong>
-          {{ rule.weight }}
-        </strong>
-
+        <strong>{{ rule.weight }}</strong>
       </div>
-
-      <button
-        type="button"
-        (click)="apply(rule)">
-
-        Apply
-
-      </button>
 
     </div>
 
   </div>
 
+  <div
+    class="save-error"
+    role="alert"
+    *ngIf="error">
+
+    {{ error }}
+
+  </div>
+
+  <div
+    class="save-success"
+    role="status"
+    *ngIf="message && !hasChanges && !saving">
+
+    {{ message }}
+
+  </div>
+
+  <div
+    class="save-error"
+    *ngIf="draftRules.length > 0 && !isValid">
+
+    Active coefficients must have a total greater than zero.
+
+  </div>
 
   <div class="designer-footer">
 
     <div>
-      Changes affect the QIS calculation and
-      release decision.
+      Saved changes affect the official QIS
+      calculation and release decision.
     </div>
 
-    <button
-      class="recalculate"
-      type="button"
-      (click)="refresh.emit()">
+    <div class="designer-actions">
 
-      Recalculate QIS
+      <button
+        class="cancel"
+        type="button"
+        [disabled]="saving || !hasChanges"
+        (click)="cancel()">
 
-    </button>
+        Cancel
+
+      </button>
+
+      <button
+        class="recalculate"
+        type="button"
+        [disabled]="saving || !hasChanges || !isValid"
+        (click)="saveAll()">
+
+        {{ saving ? 'Saving...' : 'Save & Recalculate QIS' }}
+
+      </button>
+
+    </div>
 
   </div>
 

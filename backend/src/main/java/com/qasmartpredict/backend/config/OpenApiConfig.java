@@ -14,7 +14,7 @@ public class OpenApiConfig {
         return new OpenAPI()
             .info(new Info()
                 .title("QA SmartPredict AI - REST API")
-                .version("4.0.8")
+                .version("4.0.9")
                 .description(
                     "Plateforme intelligente d'assurance qualité logicielle. "
                     + "Calcul des KPI et du QIS, intégration SonarQube, "

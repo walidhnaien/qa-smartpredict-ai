@@ -23,4 +23,17 @@ export class QualityRuleService {
       {}
     );
   }
+
+  updateWeights(rules: QualityRule[]): Observable<QualityRule[]> {
+
+    const payload = rules.map(rule => ({
+      id: rule.id,
+      weight: Number(rule.weight)
+    }));
+
+    return this.http.put<QualityRule[]>(
+      `${this.apiUrl}/weights`,
+      payload
+    );
+  }
 }
